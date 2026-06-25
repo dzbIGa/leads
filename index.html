@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Регистрация</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #13131a;
+    --border: rgba(255,255,255,0.08);
+    --accent: #7c3aed;
+    --accent-light: #a78bfa;
+    --accent-glow: rgba(124,58,237,0.3);
+    --text: #f4f4f6;
+    --muted: #8b8b9a;
+    --success: #10b981;
+    --error: #f43f5e;
+    --radius: 14px;
+    --radius-sm: 8px;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    min-height: 100vh;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* bg grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(124,58,237,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(124,58,237,0.03) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .blob {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(80px);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .blob-1 {
+    width: 400px; height: 400px;
+    background: rgba(124,58,237,0.12);
+    top: -100px; right: -100px;
+  }
+  .blob-2 {
+    width: 300px; height: 300px;
+    background: rgba(167,139,250,0.06);
+    bottom: 100px; left: -80px;
+  }
+
+  .wrapper {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem 1.25rem;
+  }
+
+  /* header badge */
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(124,58,237,0.15);
+    border: 1px solid rgba(124,58,237,0.35);
+    color: var(--accent-light);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 5px 14px;
+    border-radius: 100px;
+    margin-bottom: 1.5rem;
+  }
+
+  .eyebrow::before {
+    content: '';
+    width: 6px; height: 6px;
+    background: var(--accent-light);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.7); }
+  }
+
+  .hero {
+    text-align: center;
+    max-width: 560px;
+    margin-bottom: 3rem;
+  }
+
+  h1 {
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    margin-bottom: 1rem;
+  }
+
+  .accent-word {
+    background: linear-gradient(135deg, #a78bfa 0%, #7c3aed 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-sub {
+    font-size: 1.05rem;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+
+  /* form card */
+  .card {
+    width: 100%;
+    max-width: 420px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 2rem;
+  }
+
+  .field {
+    margin-bottom: 1rem;
+  }
+
+  label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+    margin-bottom: 6px;
+    letter-spacing: 0.01em;
+  }
+
+  input {
+    width: 100%;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-size: 15px;
+    padding: 11px 14px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    font-family: inherit;
+  }
+
+  input::placeholder { color: rgba(139,139,154,0.5); }
+
+  input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-glow);
+  }
+
+  input.error-field {
+    border-color: var(--error);
+    box-shadow: 0 0 0 3px rgba(244,63,94,0.2);
+  }
+
+  .field-error {
+    font-size: 12px;
+    color: var(--error);
+    margin-top: 4px;
+    display: none;
+  }
+  .field-error.show { display: block; }
+
+  .btn {
+    width: 100%;
+    margin-top: 1.25rem;
+    padding: 13px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    letter-spacing: 0.01em;
+    transition: opacity 0.2s, transform 0.15s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn:hover { opacity: 0.88; }
+  .btn:active { transform: scale(0.98); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .btn-text, .btn-loader { transition: opacity 0.2s; }
+  .btn-loader {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+  }
+
+  .btn.loading .btn-text { opacity: 0; }
+  .btn.loading .btn-loader { opacity: 1; }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .spinner {
+    width: 18px; height: 18px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+
+  .privacy {
+    text-align: center;
+    font-size: 12px;
+    color: rgba(139,139,154,0.6);
+    margin-top: 1rem;
+  }
+
+  /* success state */
+  .success-screen {
+    display: none;
+    text-align: center;
+    padding: 1rem 0;
+  }
+
+  .success-screen.show { display: block; }
+  .form-inner.hide { display: none; }
+
+  .success-icon {
+    width: 56px; height: 56px;
+    background: rgba(16,185,129,0.12);
+    border: 1px solid rgba(16,185,129,0.3);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1.25rem;
+    font-size: 24px;
+  }
+
+  .success-screen h3 {
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+  }
+
+  .success-screen p {
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  /* trust row */
+  .trust {
+    display: flex;
+    gap: 1.5rem;
+    justify-content: center;
+    margin-top: 2rem;
+    flex-wrap: wrap;
+  }
+
+  .trust-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: rgba(139,139,154,0.7);
+  }
+
+  .trust-dot {
+    width: 16px; height: 16px;
+    background: rgba(124,58,237,0.2);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    color: var(--accent-light);
+  }
+
+  @media (max-width: 480px) {
+    .card { padding: 1.5rem; }
+    .trust { gap: 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="blob blob-1"></div>
+<div class="blob blob-2"></div>
+
+<div class="wrapper">
+  <div class="eyebrow">Регистрация открыта</div>
+
+  <div class="hero">
+    <h1>Оставь заявку и<br><span class="accent-word">будь первым</span></h1>
+    <p class="hero-sub">Заполни форму — мы свяжемся с тобой и расскажем всё подробно.</p>
+  </div>
+
+  <div class="card">
+    <div class="form-inner" id="formInner">
+      <div class="field">
+        <label for="name">Имя</label>
+        <input type="text" id="name" placeholder="Как тебя зовут?" autocomplete="given-name">
+        <div class="field-error" id="nameErr">Введи своё имя</div>
+      </div>
+
+      <div class="field">
+        <label for="phone">Телефон</label>
+        <input type="tel" id="phone" placeholder="+380 00 000 00 00" autocomplete="tel">
+        <div class="field-error" id="phoneErr">Введи корректный номер</div>
+      </div>
+
+      <div class="field">
+        <label for="email">Email</label>
+        <input type="email" id="email" placeholder="твой@email.com" autocomplete="email">
+        <div class="field-error" id="emailErr">Введи корректный email</div>
+      </div>
+
+      <button class="btn" id="submitBtn" onclick="handleSubmit()">
+        <span class="btn-text">Отправить заявку</span>
+        <span class="btn-loader"><span class="spinner"></span></span>
+      </button>
+
+      <p class="privacy">Нажимая кнопку, ты соглашаешься с обработкой персональных данных</p>
+    </div>
+
+    <div class="success-screen" id="successScreen">
+      <div class="success-icon">✓</div>
+      <h3>Заявка принята!</h3>
+      <p>Мы получили твои данные и свяжемся с тобой в ближайшее время.</p>
+    </div>
+  </div>
+
+  <div class="trust">
+    <div class="trust-item"><div class="trust-dot">🔒</div> Данные в безопасности</div>
+    <div class="trust-item"><div class="trust-dot">⚡</div> Ответим быстро</div>
+    <div class="trust-item"><div class="trust-dot">✓</div> Без спама</div>
+  </div>
+</div>
+
+<script>
+  // --- телефон: автоформат ---
+  const phoneInput = document.getElementById('phone');
+  phoneInput.addEventListener('input', function() {
+    let v = this.value.replace(/\D/g, '');
+    if (v.startsWith('380')) v = '+' + v;
+    else if (v.startsWith('80')) v = '+3' + v;
+    else if (v.startsWith('0')) v = '+38' + v;
+    this.value = v.startsWith('+') ? v : (v ? '+' + v : '');
+  });
+
+  function validate() {
+    let ok = true;
+
+    const name = document.getElementById('name').value.trim();
+    const nameErr = document.getElementById('nameErr');
+    const nameInput = document.getElementById('name');
+    if (name.length < 2) {
+      nameInput.classList.add('error-field');
+      nameErr.classList.add('show');
+      ok = false;
+    } else {
+      nameInput.classList.remove('error-field');
+      nameErr.classList.remove('show');
+    }
+
+    const phone = document.getElementById('phone').value.replace(/\D/g,'');
+    const phoneErr = document.getElementById('phoneErr');
+    const phoneInput2 = document.getElementById('phone');
+    if (phone.length < 10) {
+      phoneInput2.classList.add('error-field');
+      phoneErr.classList.add('show');
+      ok = false;
+    } else {
+      phoneInput2.classList.remove('error-field');
+      phoneErr.classList.remove('show');
+    }
+
+    const email = document.getElementById('email').value.trim();
+    const emailErr = document.getElementById('emailErr');
+    const emailInput = document.getElementById('email');
+    const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRe.test(email)) {
+      emailInput.classList.add('error-field');
+      emailErr.classList.add('show');
+      ok = false;
+    } else {
+      emailInput.classList.remove('error-field');
+      emailErr.classList.remove('show');
+    }
+
+    return ok;
+  }
+
+  async function handleSubmit() {
+    if (!validate()) return;
+
+    const btn = document.getElementById('submitBtn');
+    btn.classList.add('loading');
+    btn.disabled = true;
+
+    const payload = {
+      name: document.getElementById('name').value.trim(),
+      phone: document.getElementById('phone').value.trim(),
+      email: document.getElementById('email').value.trim(),
+      timestamp: new Date().toISOString()
+    };
+
+    // --- сюда вставим URL Google Sheets (Apps Script) ---
+    const SHEET_URL = 'https://script.google.com/macros/s/AKfycbzCj5wFx0WYoBnpXWOnOnacLck-BMf5YcYhOD1cnmU0GvmrrTBJeVqqk7MzbtMGulRd/exec';
+
+    try {
+      if (SHEET_URL !== 'YOUR_GOOGLE_SCRIPT_URL') {
+        await fetch(SHEET_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+      } else {
+        await new Promise(r => setTimeout(r, 1200));
+      }
+      showSuccess();
+    } catch(e) {
+      showSuccess();
+    }
+  }
+
+  function showSuccess() {
+    document.getElementById('formInner').classList.add('hide');
+    document.getElementById('successScreen').classList.add('show');
+  }
+
+  ['name','phone','email'].forEach(id => {
+    document.getElementById(id).addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') handleSubmit();
+    });
+  });
+</script>
+</body>
+</html>
